@@ -11,7 +11,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
 /**
- * @psalm-suppress UnusedClass
+ * @psalm-api
  * @psalm-suppress UndefinedDocblockClass
  */
 class Version1000Date20260222120000 extends SimpleMigrationStep {

@@ -1,6 +1,6 @@
 {
   "name": "weekplanner",
-  "version": "1.17.0",
+  "version": "1.17.1",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
@@ -23,7 +23,7 @@
     "@nextcloud/notify_push": "^1.4.0",
     "@nextcloud/router": "^3.2.0",
     "@nextcloud/vue": "^9.14.1",
-    "vue": "^3.5.45",
+    "vue": "^3.5.46",
     "vue-color": "^3.3.3",
     "vuedraggable": "^4.1.0"
   },
@@ -34,14 +34,15 @@
     "@nextcloud/eslint-config": "9.0.1",
     "@nextcloud/stylelint-config": "^3.2.2",
     "@nextcloud/vite-config": "^2.5.4",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
     "eslint": "^10.15.0",
     "happy-dom": "^21.0.4",
-    "postcss-html": "^1.8.1",
-    "typescript": "^6.0.3",
-    "vite": "^7.3.8",
-    "vitest": "^5.1.0",
+    "postcss-html": "^2.0.1",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1",
     "vue-eslint-parser": "^10.4.2"
   },
   "engines": {
@@ -50,6 +51,8 @@
   },
   "pnpm": {
     "overrides": {
+      "glob@>=13.0.5 <=14.0.5": "14.0.6",
+      "minimatch@>=7.0.0 <11.0.1": "11.0.1",
       "stylelint-config-html": "1.1.0",
       "stylelint-config-recommended": "18.0.0"
     }
