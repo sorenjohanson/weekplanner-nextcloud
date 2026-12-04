@@ -17,7 +17,7 @@ use OCP\IRequest;
 use OCP\IUserSession;
 
 /**
- * @psalm-suppress UnusedClass
+ * @psalm-api
  */
 class PageController extends Controller {
 	public function __construct(
