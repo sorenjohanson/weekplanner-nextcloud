@@ -29,6 +29,9 @@ class CustomColumnsController extends Controller {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
+	/**
+	 * @return JSONResponse<Http::STATUS_OK|Http::STATUS_UNAUTHORIZED|Http::STATUS_BAD_REQUEST, array<array-key, mixed>, array<string, mixed>>
+	 */
 	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'GET', url: '/custom-columns')]
 	public function get(): JSONResponse {
@@ -50,6 +53,9 @@ class CustomColumnsController extends Controller {
 		return new JSONResponse(array_merge($this->emptyCustomColumns(), ['updatedAt' => 0]));
 	}
 
+	/**
+	 * @return JSONResponse<Http::STATUS_OK|Http::STATUS_UNAUTHORIZED|Http::STATUS_BAD_REQUEST, array<array-key, mixed>, array<string, mixed>>
+	 */
 	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'PUT', url: '/custom-columns')]
 	public function put(array $columns = [], array $recurringTasks = []): JSONResponse {
@@ -83,6 +89,9 @@ class CustomColumnsController extends Controller {
 		return new JSONResponse(['status' => 'ok', 'updatedAt' => $now]);
 	}
 
+	/**
+	 * @return JSONResponse<Http::STATUS_OK|Http::STATUS_UNAUTHORIZED|Http::STATUS_BAD_REQUEST, array<array-key, mixed>, array<string, mixed>>
+	 */
 	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'GET', url: '/custom-columns/poll')]
 	public function poll(int $since = 0): JSONResponse {
