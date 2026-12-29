@@ -6,24 +6,56 @@
 // Kept narrow on purpose:
 //   - Only `edit` / `write` / `multiedit` tool calls.
 //   - Only paths matching `**/src/**/*.{vue,ts,tsx,js,jsx,mjs,cjs,css,scss}`.
-//   - `.nothrow()` so a failed build does not abort the agent loop; the build
-//     output (success or failure) is surfaced through stdout/stderr.
+//   - Failures are logged but do not abort the agent loop; the build output
+//     (success or failure) is surfaced through stdout/stderr.
 
-import type { Plugin } from "@opencode-ai/plugin"
+import { spawn } from "node:child_process"
 
 const FRONTEND_PATH = /\/src\/.*\.(vue|ts|tsx|js|jsx|mjs|cjs|css|scss)$/
 const EDIT_TOOLS = new Set(["edit", "write", "multiedit"])
 
-export const FrontendBuild: Plugin = async ({ $ }) => ({
-	"tool.execute.after": async (input) => {
-		if (!EDIT_TOOLS.has(input.tool)) return
-		const args = (input.args ?? {}) as {
-			filePath?: string
-			file_path?: string
-		}
-		const path = args.filePath ?? args.file_path ?? ""
-		if (!FRONTEND_PATH.test(path)) return
+type ToolAfterEvent = {
+	tool: string
+	input?: unknown
+}
 
-		await $`pnpm build`.nothrow()
+type PluginContext = {
+	location: { directory: string }
+	tool: {
+		hook: (
+			name: "execute.after",
+			callback: (event: ToolAfterEvent) => Promise<void> | void,
+		) => Promise<unknown>
+	}
+}
+
+async function runBuild(directory: string): Promise<void> {
+	await new Promise<void>((resolve) => {
+		const child = spawn("pnpm", ["build"], {
+			cwd: directory,
+			stdio: "inherit",
+		})
+		child.once("error", (error) => {
+			process.stderr.write(`frontend-build: failed to start pnpm build: ${error.message}\n`)
+			resolve()
+		})
+		child.once("close", () => resolve())
+	})
+}
+
+export default {
+	id: "frontend-build",
+	async setup(ctx: PluginContext) {
+		await ctx.tool.hook("execute.after", async (event) => {
+			if (!EDIT_TOOLS.has(event.tool)) return
+			const args = (event.input ?? {}) as {
+				filePath?: string
+				file_path?: string
+			}
+			const path = args.filePath ?? args.file_path ?? ""
+			if (!FRONTEND_PATH.test(path)) return
+
+			await runBuild(ctx.location.directory)
+		})
 	},
-})
+}

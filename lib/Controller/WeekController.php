@@ -29,6 +29,9 @@ class WeekController extends Controller {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
+	/**
+	 * @return JSONResponse<Http::STATUS_OK|Http::STATUS_UNAUTHORIZED|Http::STATUS_BAD_REQUEST, array<array-key, mixed>, array<string, mixed>>
+	 */
 	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'GET', url: '/week/{year}/{week}')]
 	public function get(int $year, int $week): JSONResponse {
@@ -50,6 +53,9 @@ class WeekController extends Controller {
 		return new JSONResponse(array_merge($this->emptyWeek(), ['updatedAt' => 0]));
 	}
 
+	/**
+	 * @return JSONResponse<Http::STATUS_OK|Http::STATUS_UNAUTHORIZED|Http::STATUS_BAD_REQUEST, array<array-key, mixed>, array<string, mixed>>
+	 */
 	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'PUT', url: '/week/{year}/{week}')]
 	public function put(int $year, int $week, array $days = []): JSONResponse {
@@ -85,6 +91,9 @@ class WeekController extends Controller {
 		return new JSONResponse(['status' => 'ok', 'updatedAt' => $now]);
 	}
 
+	/**
+	 * @return JSONResponse<Http::STATUS_OK|Http::STATUS_UNAUTHORIZED|Http::STATUS_BAD_REQUEST, array<array-key, mixed>, array<string, mixed>>
+	 */
 	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'GET', url: '/week/{year}/{week}/poll')]
 	public function poll(int $year, int $week, int $since = 0): JSONResponse {
