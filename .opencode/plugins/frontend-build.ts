@@ -36,7 +36,7 @@ async function runBuild(directory: string): Promise<void> {
 			stdio: "inherit",
 		})
 		child.once("error", (error) => {
-			console.error(`frontend-build: failed to start pnpm build: ${error.message}`)
+			process.stderr.write(`frontend-build: failed to start pnpm build: ${error.message}\n`)
 			resolve()
 		})
 		child.once("close", () => resolve())
