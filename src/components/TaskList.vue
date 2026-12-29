@@ -9,7 +9,7 @@ defineProps<{
 	newTaskText: string
 }>()
 
-defineEmits<{
+const emit = defineEmits<{
 	'update:tasks': [tasks: Task[]]
 	'update:newTaskText': [text: string]
 	change: [evt: { added?: { element?: Task }, removed?: { element?: Task } }]
@@ -17,6 +17,80 @@ defineEmits<{
 	toggleDone: [taskId: string]
 	addTask: []
 }>()
+
+// On touch devices, tapping the add button while the input is focused can
+// blur the input and dismiss the virtual keyboard before the browser
+// synthesizes a click. The resulting viewport/layout shift may then prevent
+// the click from firing at all. Handle the add on pointerup for touch/pen
+// before that default action runs.
+//
+// Adding the task immediately inserts a new row above the add button, so the
+// browser's follow-up click can land on the newly inserted task checkbox
+// instead of the button. Swallow that next click at the document capture
+// phase before it reaches whatever is now under the pointer.
+let pendingPointerId: number | null = null
+let pointerStart: { x: number, y: number } | null = null
+let clickSuppressor: ((event: MouseEvent) => void) | undefined
+let suppressTimer: ReturnType<typeof setTimeout>
+
+function suppressNextClick() {
+	const listener = (event: MouseEvent) => {
+		event.preventDefault()
+		event.stopPropagation()
+		document.removeEventListener('click', listener, true)
+		clearTimeout(suppressTimer)
+		clickSuppressor = undefined
+	}
+	clickSuppressor = listener
+	document.addEventListener('click', listener, true)
+	suppressTimer = setTimeout(() => {
+		document.removeEventListener('click', listener, true)
+		clickSuppressor = undefined
+	}, 1000)
+}
+
+function onAddPointerDown(event: PointerEvent) {
+	if (clickSuppressor) {
+		document.removeEventListener('click', clickSuppressor, true)
+		clearTimeout(suppressTimer)
+		clickSuppressor = undefined
+	}
+	if (event.pointerType === 'mouse') {
+		pendingPointerId = null
+		pointerStart = null
+		return
+	}
+	pendingPointerId = event.pointerId
+	pointerStart = { x: event.clientX, y: event.clientY }
+}
+
+function onAddPointerUp(event: PointerEvent) {
+	if (event.pointerId !== pendingPointerId || !pointerStart) {
+		return
+	}
+	const moved = Math.abs(event.clientX - pointerStart.x) > 10
+		|| Math.abs(event.clientY - pointerStart.y) > 10
+	pendingPointerId = null
+	pointerStart = null
+	if (moved) {
+		return
+	}
+	event.preventDefault()
+	suppressNextClick()
+	emit('addTask')
+}
+
+function onAddPointerCancel(event: PointerEvent) {
+	if (event.pointerId !== pendingPointerId) {
+		return
+	}
+	pendingPointerId = null
+	pointerStart = null
+}
+
+function onAddClick() {
+	emit('addTask')
+}
 </script>
 
 <template>
@@ -44,7 +118,15 @@ defineEmits<{
 				placeholder="Add task…"
 				@input="$emit('update:newTaskText', ($event.target as HTMLInputElement).value)"
 				@keydown.enter="$emit('addTask')">
-			<button class="task-add-btn" @click="$emit('addTask')">
+			<button
+				type="button"
+				class="task-add-btn"
+				aria-label="Add task"
+				@pointerdown="onAddPointerDown"
+				@pointerup="onAddPointerUp"
+				@pointercancel="onAddPointerCancel"
+				@mousedown.prevent
+				@click="onAddClick">
 				+
 			</button>
 		</div>
