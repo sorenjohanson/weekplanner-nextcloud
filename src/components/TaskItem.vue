@@ -124,8 +124,22 @@ function colorHex(color: string): string | undefined {
 	border-bottom: none;
 }
 
-.task-item:hover {
-	background-color: var(--color-background-hover);
+@media (hover: hover) {
+	.task-item:hover {
+		background-color: var(--color-background-hover);
+	}
+
+	.task-check:hover {
+		background-color: transparent !important;
+	}
+
+	.task-check:hover .check-idle {
+		display: none;
+	}
+
+	.task-check:hover .check-hover {
+		display: block;
+	}
 }
 
 .task-title {
@@ -192,7 +206,6 @@ function colorHex(color: string): string | undefined {
 	appearance: none;
 }
 
-.task-check:hover,
 .task-check:focus {
 	background-color: transparent !important;
 }
@@ -207,14 +220,6 @@ function colorHex(color: string): string | undefined {
 }
 
 .task-check .check-idle {
-	display: block;
-}
-
-.task-check:hover .check-idle {
-	display: none;
-}
-
-.task-check:hover .check-hover {
 	display: block;
 }
 
